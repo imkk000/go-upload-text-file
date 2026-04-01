@@ -17,6 +17,7 @@ import (
 const (
 	uploadPath   = "uploads"
 	textFilename = "content_%d.txt"
+	noteFilename = "notes.txt"
 )
 
 func main() {
@@ -31,11 +32,21 @@ func main() {
 
 	e.Static("/", "public")
 	e.Any("/upload", upload)
+	e.GET("/notes", readNote)
 
 	sc := echo.StartConfig{Address: addr}
 	if err := sc.Start(context.Background(), e); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
 	}
+}
+
+func readNote(c *echo.Context) error {
+	content, err := os.ReadFile(noteFilename)
+	if err != nil {
+		return err
+	}
+
+	return c.Blob(http.StatusOK, "", content)
 }
 
 func upload(c *echo.Context) error {
